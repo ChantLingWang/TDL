@@ -7,6 +7,7 @@ import type { WsMessage } from '../types/chat';
 
 const WS_BASE = import.meta.env.VITE_WS_URL
   || (window.location.protocol === 'https:' ? 'wss' : 'ws') + '://' + window.location.host + '/api/v1/ws';
+const WS_AUTH_PROTOCOL = 'access_token';
 
 interface UseChatSocketOptions {
   token: string;
@@ -34,7 +35,8 @@ export function useChatSocket({ token, onMessage }: UseChatSocketOptions): UseCh
         wsRef.current?.readyState === WebSocket.CONNECTING) return;
     if (wsRef.current) wsRef.current.onclose = null;
 
-    const ws = new WebSocket(WS_BASE + '?token=' + encodeURIComponent(token));
+    // 浏览器 WebSocket 不能自定义 Header，通过子协议把 Token 传给后端
+    const ws = new WebSocket(WS_BASE, token ? [WS_AUTH_PROTOCOL, token] : undefined);
     wsRef.current = ws;
 
     ws.onopen = () => { setConnected(true); setStatusMsg('online'); };

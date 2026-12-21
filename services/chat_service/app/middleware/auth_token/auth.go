@@ -17,15 +17,8 @@ import (
 // 适用于需要认证的 HTTP 和 WebSocket 路由
 func Auth() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		// 1. 从 Header 获取 Token
-		authHeader := c.GetHeader("Authorization")
-		// 浏览器 WebSocket 不支持自定义 Header，回退到 query parameter
-		if authHeader == "" {
-			authHeader = c.Query("token")
-			if authHeader != "" {
-				authHeader = "Bearer " + authHeader
-			}
-		}
+		// 1. 从 Header 获取 Token（WS 另支持通过子协议传递）
+		authHeader := extractAuthHeader(c)
 		if authHeader == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "authorization header required"})
 			c.Abort()
@@ -33,8 +26,8 @@ func Auth() gin.HandlerFunc {
 		}
 
 		// 2. 解析 Token (Bearer xxx)
-		token := strings.TrimPrefix(authHeader, "Bearer ")
-		if token == authHeader {
+		token := strings.TrimSpace(strings.TrimPrefix(authHeader, "Bearer "))
+		if token == authHeader || token == "" {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid authorization format"})
 			c.Abort()
 			return
@@ -62,4 +55,19 @@ func Auth() gin.HandlerFunc {
 		// 5. 认证通过，继续处理请求
 		c.Next()
 	}
+}
+
+// extractAuthHeader 优先读取 Authorization Header；
+// 浏览器 WebSocket 无法自定义 Header，回退到子协议 access_token + Token。
+func extractAuthHeader(c *gin.Context) string {
+	if header := c.GetHeader("Authorization"); header != "" {
+		return header
+	}
+	parts := strings.Split(c.GetHeader("Sec-WebSocket-Protocol"), ",")
+	if len(parts) == 2 && strings.TrimSpace(parts[0]) == services.WSAuthProtocol {
+		if token := strings.TrimSpace(parts[1]); token != "" {
+			return "Bearer " + token
+		}
+	}
+	return ""
 }

@@ -25,6 +25,10 @@ const (
 	maxTotalBytes = 10 << 20 // 10MB / message
 	maxMetaKeys   = 32
 	maxMetaBytes  = 4 << 10 // 4KB
+
+	// WSReadLimit 单条 WS 消息读取上限：需容纳 maxTotalBytes 的 base64 编码（约 4/3）
+	// 以及 JSON 文本、metadata 等开销。
+	WSReadLimit = 16 << 20
 )
 
 // roundRequest 一次待分配的发送请求。

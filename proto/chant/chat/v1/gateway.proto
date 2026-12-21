@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package chant.chat.v1;
+
+option go_package = "github.com/chant/chant/gen/go/chant/chat/v1;chatv1";
+
+// GatewayService 是 gateway 实例之间的内部转发服务。
+service GatewayService {
+  // PushToUser 把一条已经转换为 WS JSON 的消息交给持有该用户连接的 gateway。
+  rpc PushToUser(PushToUserRequest) returns (PushToUserResponse);
+}
+
+message PushToUserRequest {
+  string user_id = 1;
+  // 已转换为前端协议的 WS JSON 消息
+  bytes message = 2;
+}
+
+message PushToUserResponse {
+  // 消息是否成功进入该用户 WSClient 的发送队列
+  bool delivered = 1;
+}

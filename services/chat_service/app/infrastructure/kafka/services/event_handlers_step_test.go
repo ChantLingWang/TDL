@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 
@@ -12,9 +13,10 @@ func TestBroadcastAiTurnStep(t *testing.T) {
 	var capturedTarget string
 	var capturedPayload map[string]interface{}
 
-	aiReplyBroadcast = func(targetUserID string, message []byte) {
+	aiReplyBroadcast = func(_ context.Context, targetUserID string, message []byte) error {
 		capturedTarget = targetUserID
 		_ = json.Unmarshal(message, &capturedPayload)
+		return nil
 	}
 	defer func() { aiReplyBroadcast = nil }()
 
@@ -32,7 +34,9 @@ func TestBroadcastAiTurnStep(t *testing.T) {
 		},
 	}
 
-	BroadcastAiTurnStep(step, 1786000000001)
+	if err := BroadcastAiTurnStep(context.Background(), step, 1786000000001); err != nil {
+		t.Fatalf("BroadcastAiTurnStep err = %v", err)
+	}
 
 	if capturedTarget != "user-1" {
 		t.Fatalf("广播目标错误: target=%s", capturedTarget)
@@ -59,8 +63,9 @@ func TestBroadcastAiTurnStep(t *testing.T) {
 func TestBroadcastAiTurnStepToolResult(t *testing.T) {
 	var capturedPayload map[string]interface{}
 
-	aiReplyBroadcast = func(targetUserID string, message []byte) {
+	aiReplyBroadcast = func(_ context.Context, targetUserID string, message []byte) error {
 		_ = json.Unmarshal(message, &capturedPayload)
+		return nil
 	}
 	defer func() { aiReplyBroadcast = nil }()
 
@@ -84,7 +89,9 @@ func TestBroadcastAiTurnStepToolResult(t *testing.T) {
 		},
 	}
 
-	BroadcastAiTurnStep(step, 1786000000001)
+	if err := BroadcastAiTurnStep(context.Background(), step, 1786000000001); err != nil {
+		t.Fatalf("BroadcastAiTurnStep err = %v", err)
+	}
 
 	payload, _ := capturedPayload["payload"].(map[string]interface{})
 	results, _ := payload["results"].([]interface{})

@@ -65,5 +65,5 @@ baseURL: '/api/v1'
 baseURL: '/api/v1'
 
 // WebSocket
-const ws = new WebSocket(`wss://${location.host}/api/v1/ws?token=...`);
+const ws = new WebSocket(`wss://${location.host}/api/v1/ws`, ['access_token', token]);
 ```

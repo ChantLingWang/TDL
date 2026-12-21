@@ -113,3 +113,13 @@ func TestHubKickUser(t *testing.T) {
 	default:
 	}
 }
+
+func TestWSClientSendAfterCloseIsSafe(t *testing.T) {
+	client := &WSClient{Send: make(chan []byte, 1)}
+	client.close()
+	client.close() // 重复关闭应安全
+
+	if client.SendMessage([]byte("hello")) {
+		t.Fatal("send after close should return false")
+	}
+}

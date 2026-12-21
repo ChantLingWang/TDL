@@ -21,7 +21,7 @@ except Exception as e:
 
 echo ""
 echo "=== 3. Test WS upgrade (via curl) ==="
-curl -s -o /dev/null -w "WS upgrade response: %{http_code}\n" -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" "http://localhost:8080/api/v1/ws?token=test" 2>&1 || echo "WS upgrade: UNREACHABLE"
+curl -s -o /dev/null -w "WS upgrade response: %{http_code}\n" -H "Connection: Upgrade" -H "Upgrade: websocket" -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" -H "Sec-WebSocket-Protocol: access_token, test" "http://localhost:8080/api/v1/ws" 2>&1 || echo "WS upgrade: UNREACHABLE"
 
 echo ""
 echo "=== 4. Check if chat-service-native binary exists ==="

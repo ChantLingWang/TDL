@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package chant.storage.v1;
+
+option go_package = "github.com/chant/chant/gen/go/chant/storage/v1;storagev1";
+
+// CacheService 提供 gateway 在线路由表的读写。
+service CacheService {
+  // Get 查询用户当前连接的 gateway 地址；不存在时返回 NotFound。
+  rpc Get(GetRequest) returns (GetResponse);
+  // Set 写入或覆盖用户的 gateway 地址。
+  rpc Set(SetRequest) returns (SetResponse);
+  // Delete 仅当在线表的 connection_id 与请求一致时才删除。
+  rpc Delete(DeleteRequest) returns (DeleteResponse);
+}
+
+message GetRequest {
+  string user_id = 1;
+  // ttl_seconds > 0 时，查询成功后顺便刷新路由的过期时间。
+  int64 ttl_seconds = 2;
+}
+
+message GetResponse {
+  string gateway_addr = 1;
+}
+
+message SetRequest {
+  string user_id = 1;
+  string gateway_addr = 2;
+  int64 ttl_seconds = 3;
+  // 本次 WS 连接的唯一标识，用于断开时的 compare-and-delete。
+  string connection_id = 4;
+}
+
+message SetResponse {}
+
+message DeleteRequest {
+  string user_id = 1;
+  // 只有当前在线表里的 connection_id 与此一致时才删除，避免旧连接误删新连接的路由。
+  string connection_id = 2;
+}
+
+message DeleteResponse {
+  // 仅当路由匹配并真正被删除时为 true。
+  bool success = 1;
+}

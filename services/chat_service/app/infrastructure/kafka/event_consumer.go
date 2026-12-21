@@ -30,6 +30,5 @@ func handleAiTurnStep(ctx context.Context, env *commonv1.EventEnvelope) error {
 	if err := sdk_kafka.UnmarshalData(env, step); err != nil {
 		return err
 	}
-	services.BroadcastAiTurnStep(step, env.Timestamp)
-	return nil
+	return services.BroadcastAiTurnStep(ctx, step, env.Timestamp)
 }

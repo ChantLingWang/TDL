@@ -17,7 +17,7 @@ services:
       AUTH_GRPC_ADDR: ${AUTH_GRPC_ADDR}
       AI_USER_ID: ${AI_USER_ID:-ai-assistant}
       CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-}
-      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-}
+      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-https://chantagent.cn}
       SERVER_PORT: "8080"
       TZ: Asia/Shanghai
     networks:

@@ -12,10 +12,18 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+const (
+	// WSAuthProtocol 浏览器 WebSocket 通过子协议传递 Token：
+	// Sec-WebSocket-Protocol: access_token, <token>
+	WSAuthProtocol = "access_token"
+	pongWait       = 60 * time.Second
+)
+
 // WSUpgrader 标准的WebSocket升级配置
 var WSUpgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
+	Subprotocols:    []string{WSAuthProtocol},
 	CheckOrigin: func(r *http.Request) bool {
 		origin := r.Header.Get("Origin")
 		if origin == "" {
@@ -29,8 +37,6 @@ var WSUpgrader = websocket.Upgrader{
 		return false
 	},
 }
-
-const pongWait = 60 * time.Second
 
 // WSConnection 封装WebSocket连接，提供线程安全的写操作
 type WSConnection struct {

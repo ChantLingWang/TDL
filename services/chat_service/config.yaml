@@ -11,4 +11,10 @@ kafka:
 ai_user_id: ai-assistant
 
 cors_allowed_origin: ""
-ws_allowed_origins: ""
+ws_allowed_origins: "http://localhost:5173"
+
+gateway_addr: "localhost:50054"
+gateway_grpc_port: "50054"
+cache_grpc_addr: "localhost:50053"
+presence_ttl_seconds: 600
+ws_idle_timeout_seconds: 600

@@ -3,6 +3,7 @@ package services
 import (
 	"log"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -11,6 +12,9 @@ import (
 const (
 	// Ping 消息发送周期，必须小于客户端的读取超时时间（PongWait）
 	pingPeriod = 50 * time.Second
+
+	// wsIdleTimeoutCloseCode 空闲超时主动关闭连接时使用的应用 close code
+	wsIdleTimeoutCloseCode = 4000
 )
 
 // UserInfo 用户信息结构
@@ -30,6 +34,12 @@ type WSClient struct {
 
 	// 客户端用户信息
 	UserInfo *UserInfo
+
+	mu     sync.Mutex
+	closed bool
+
+	// lastActive 最后业务活跃时间（UnixNano）
+	lastActive atomic.Int64
 }
 
 // WSHub 维护活跃客户端并处理广播
@@ -53,11 +63,48 @@ var (
 
 // NewWSClient 创建一个新的客户端实例
 func NewWSClient(hub *WSHub, conn *WSConnection, userInfo *UserInfo) *WSClient {
-	return &WSClient{
+	client := &WSClient{
 		Hub:      hub,
 		Conn:     conn,
 		Send:     make(chan []byte, 256), // 设置256的缓冲区，防止阻塞
 		UserInfo: userInfo,
+	}
+	client.lastActive.Store(time.Now().UnixNano())
+	return client
+}
+
+// Touch 标记客户端有业务活跃。
+func (c *WSClient) Touch() {
+	c.lastActive.Store(time.Now().UnixNano())
+}
+
+func (c *WSClient) idleFor() time.Duration {
+	return time.Since(time.Unix(0, c.lastActive.Load()))
+}
+
+// SendMessage 安全地向 Send 写入消息，不阻塞；连接已关闭或缓冲区满时返回 false。
+func (c *WSClient) SendMessage(message []byte) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.closed {
+		return false
+	}
+	select {
+	case c.Send <- message:
+		c.Touch()
+		return true
+	default:
+		return false
+	}
+}
+
+// close 关闭 Send 通道，重复调用安全。
+func (c *WSClient) close() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if !c.closed {
+		c.closed = true
+		close(c.Send)
 	}
 }
 
@@ -75,10 +122,12 @@ func GetWSHub() *WSHub {
 }
 
 // WritePump 监听 Send 通道并将消息写入 WebSocket 连接
-func (c *WSClient) WritePump() {
+func (c *WSClient) WritePump(idleTimeout time.Duration) {
 	ticker := time.NewTicker(pingPeriod)
+	idleTimer := time.NewTimer(idleTimeout)
 	defer func() {
 		ticker.Stop()
+		idleTimer.Stop()
 		c.Conn.Conn.Close() // 关闭底层连接
 	}()
 
@@ -101,6 +150,18 @@ func (c *WSClient) WritePump() {
 			if err := c.Conn.WriteMessage(websocket.PingMessage, nil); err != nil {
 				return
 			}
+
+		case <-idleTimer.C:
+			if idle := c.idleFor(); idle < idleTimeout {
+				idleTimer.Reset(idleTimeout - idle)
+				continue
+			}
+			// 长时间没有业务流量，主动关闭连接
+			_ = c.Conn.WriteMessage(
+				websocket.CloseMessage,
+				websocket.FormatCloseMessage(wsIdleTimeoutCloseCode, "idle timeout"),
+			)
+			return
 		}
 	}
 }
@@ -135,14 +196,12 @@ func (h *WSHub) BroadcastToUser(userID string, message []byte) bool {
 	h.mu.RUnlock()
 
 	if ok {
-		select {
-		case client.Send <- message:
+		if client.SendMessage(message) {
 			return true
-		default:
-			// 通道已满，强制断开以保护 Hub
-			h.Unregister(client) // 异步注销
-			return false
 		}
+		// 通道已满或连接已关闭，强制断开以保护 Hub
+		h.Unregister(client)
+		return false
 	}
 	return false
 }
@@ -172,7 +231,7 @@ func (h *WSHub) KickUser(userID string) bool {
 		// 删除映射
 		delete(h.clients, userID)
 		// 关闭通道，这会触发 WritePump 退出并关闭底层连接
-		close(client.Send)
+		client.close()
 		return true
 	}
 	return false
@@ -187,8 +246,7 @@ func (h *WSHub) registerClient(client *WSClient) {
 	if oldClient, ok := h.clients[client.UserInfo.UserID]; ok {
 		// 踢掉旧连接（单端登录策略）
 		// 关闭旧连接的 Send 通道会触发其 WritePump 退出并关闭 TCP 连接
-		close(oldClient.Send)
-		delete(h.clients, client.UserInfo.UserID)
+		oldClient.close()
 	}
 
 	h.clients[client.UserInfo.UserID] = client
@@ -203,6 +261,6 @@ func (h *WSHub) unregisterClient(client *WSClient) {
 	// 防止误删了刚刚注册的新连接（如果发生了快速重连）
 	if currentClient, ok := h.clients[client.UserInfo.UserID]; ok && currentClient == client {
 		delete(h.clients, client.UserInfo.UserID)
-		close(client.Send)
+		client.close()
 	}
 }

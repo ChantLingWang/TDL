@@ -2,6 +2,7 @@ package routes
 
 import (
 	"net/http"
+	"time"
 
 	"chat_service/app/api/handlers"
 	"chat_service/app/api/websocket"
@@ -12,7 +13,11 @@ import (
 )
 
 type Router struct {
-	Engine *gin.Engine
+	Engine             *gin.Engine
+	PresenceCache      websocket.PresenceCache
+	GatewayAddr        string
+	PresenceTTLSeconds int64
+	WSIdleTimeout      time.Duration
 }
 
 func NewRouter() *Router {
@@ -46,7 +51,7 @@ func (r *Router) SetupRoutes() *gin.RouterGroup {
 	// 只生成 conversation_id；会话内容在第一条消息时才由下游创建。
 	v1.POST("/conversations", handlers.CreateConversation)
 
-	v1.GET("/ws", websocket.HandleWebSocket)
+	v1.GET("/ws", websocket.HandleWebSocket(r.PresenceCache, r.GatewayAddr, r.PresenceTTLSeconds, r.WSIdleTimeout))
 
 	return v1
 }
