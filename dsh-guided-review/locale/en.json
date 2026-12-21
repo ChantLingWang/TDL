@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Guided review",
+    "description": "Walk through one turn's changes as AI-ordered, function-level review steps, split into small segments of at most 15 non-blank lines. Each non-blank code line gets an inline AI note shown only inside this review tab (source files are never modified); press Next to continue, with notes loaded on demand and the next segment prefetched. After the turn, choose Guided review below the changed-files card, or right-click the Changes review tab chip → Guided review. Building the plan and the line notes sends that turn's diffs and nearby code context to the configured model."
+  }
+}
