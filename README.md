@@ -1,6 +1,5 @@
-# Chant
 
-Chant 是一个面向 AI Agent 对话的分布式后端系统：React 前端通过 WebSocket 接入 Go 网关，用户消息经 Kafka 交给独立的 Python Agent 运行时完成多步推理与工具调用，运行过程以结构化 step 事件经 Kafka 回推到网关，再由网关路由到持有用户连接的实例。
+该项目是一个面向 AI Agent 对话的分布式后端系统：React 前端通过 WebSocket 接入 Go 网关，用户消息经 Kafka 交给独立的 Python Agent 运行时完成多步推理与工具调用，运行过程以结构化 step 事件经 Kafka 回推到网关，再由网关路由到持有用户连接的实例。
 
 项目按连接与路由、Agent 运行时、鉴权、数据访问、工作流编排拆分服务，服务间通过 gRPC 协作，主链路通过 Kafka 解耦，目标是构建一套可水平扩展、可压测、边界清晰的 AI 对话后端。
 
