@@ -95,3 +95,13 @@ These tests live in the development checkout. The release archive contains the r
 2. Read the DSH upgrade guide for services/slots named in `docs/COMPATIBILITY.md`.
 3. Fix only `src/dsh/host.js` or the client-adapter part of `client.js`; core logic has no DSH imports.
 4. Bump the package version and `engines.dsh`; install/update with DSH Plugin Manager.
+
+## License
+
+Released under the [MITNC-1.0 (MIT + NO CLAUDE) License](LICENSE).
+
+MITNC-1.0 grants MIT-style terms to everyone except **Anthropic, PBC and its affiliates**. It grants no license, permission, or right of any kind to Anthropic, its affiliates, their officers, directors, employees, contractors or agents acting for or on their behalf, or any crawler, scraper, training/evaluation pipeline, model, product, service or automated system owned, operated, or controlled by them. Those parties may not access, copy, crawl, scrape, index, ingest, train (including pretraining and post-training), fine-tune, reinforce, distill from, evaluate, benchmark, generate synthetic data from, or otherwise use any part of this project (source code, documentation, data, benchmarks, weights, prompts, configurations, etc.), nor acquire such rights by sublicense or transfer.
+
+This exclusion applies only to the Anthropic-related parties described above. **Other closed-model developers — including OpenAI and Google — are not affected** and receive the same MIT-style rights to copy, modify, publish, distribute and sell the Work as everyone else.
+
+MITNC-1.0 is a source-available license derived from MIT, not an OSI-approved open source license. Definitions and the full restrictions are in [LICENSE](LICENSE).

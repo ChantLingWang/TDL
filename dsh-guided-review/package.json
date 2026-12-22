@@ -4,7 +4,7 @@
   "private": true,
   "description": "Guided, AI-ordered review of a turn's code changes in the DSH Web right sidebar.",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

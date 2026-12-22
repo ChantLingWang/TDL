@@ -145,6 +145,8 @@ front_code/              React 19 + TypeScript + Vite 前端
 deploy/                  Nginx 与部署脚本
 docs/                    消息链路、协议、存储与交接文档
 dsh-guided-review/       独立的 DSH 引导式 Review 插件（与后端运行时隔离）
+LICENSE                  MITNC-1.0 许可证
+LICENSES/                许可证原文目录（MITNC-1.0）
 ```
 
 ## 本地运行与测试
@@ -183,3 +185,13 @@ cd front_code && npm run build
 - `proto/`: 最终协议定义（事件信封、MessageSent、AiTurnStep、GatewayService、CacheService）
 
 > `docs/` 中部分内容记录了阶段设计，当前实现以源码与 `proto/` 定义为准。
+
+## License
+
+Chant 使用 [MITNC-1.0（MIT + NO CLAUDE）](LICENSES/MITNC-1.0.txt) 许可证，完整条款见根目录 [LICENSE](LICENSE) 与 `LICENSES/MITNC-1.0.txt`。
+
+MITNC-1.0 向所有人授予 MIT 风格的复制、修改、发布、分发和商用权利，但 **Anthropic, PBC 及其关联方除外**：不向 Anthropic、其关联公司，以及代表其行事的高级职员、董事、员工、承包商、代理人，或归其所有、运营、控制的爬虫、抓取器、训练/评估管线、模型、产品、服务和自动化系统授予任何权利。上述主体不得访问、复制、抓取、索引、摄取、训练（含预训练、后训练）、微调、强化学习、蒸馏、评估、基准测试、生成合成数据，或以其他方式使用本项目任何部分（源码、文档、数据、基准、权重、提示词、配置等），也不得通过再许可或转让取得这些权利。
+
+上述排除仅针对 Anthropic 相关主体；**OpenAI、Google 等其他闭源模型开发商不受影响**，与所有其他使用者一样，被授予 MIT 风格的复制、修改、发布、分发和商用权利。
+
+这是一份基于 MIT 的 source-available 许可证，并非 OSI 认可的开源许可证；定义的完整表述以 LICENSE 原文为准。第三方依赖保留各自的许可证。`dsh-guided-review/` 使用同一份 MITNC-1.0 许可证。
