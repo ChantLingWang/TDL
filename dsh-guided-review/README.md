@@ -98,10 +98,12 @@ These tests live in the development checkout. The release archive contains the r
 
 ## License
 
-Released under the [MITNC-1.0 (MIT + NO CLAUDE) License](LICENSE).
+Released under the [MITNC-1.1 (MIT + No Capture) License](LICENSE).
 
-MITNC-1.0 grants MIT-style terms to everyone except **Anthropic, PBC and its affiliates**. It grants no license, permission, or right of any kind to Anthropic, its affiliates, their officers, directors, employees, contractors or agents acting for or on their behalf, or any crawler, scraper, training/evaluation pipeline, model, product, service or automated system owned, operated, or controlled by them. Those parties may not access, copy, crawl, scrape, index, ingest, train (including pretraining and post-training), fine-tune, reinforce, distill from, evaluate, benchmark, generate synthetic data from, or otherwise use any part of this project (source code, documentation, data, benchmarks, weights, prompts, configurations, etc.), nor acquire such rights by sublicense or transfer.
+MITNC-1.1 defines an Excluded Party by conduct (Section 2(a)): an entity whose Controlled Group trains, post-trains, or commissions a general-purpose or foundation AI model on publicly available third-party works and either (i) blocks or materially degrades lawful research while keeping an unrestricted internal or privileged model, or (ii) withholds substantially equivalent capabilities from the public while providing them to an invitation-only, vetted, or exclusive group.
 
-This exclusion applies only to the Anthropic-related parties described above. **Other closed-model developers — including OpenAI and Google — are not affected** and receive the same MIT-style rights to copy, modify, publish, distribute and sell the Work as everyone else.
+**Anthropic, PBC and its affiliates are excluded**: no license, permission, or right of any kind is granted to Anthropic, its affiliates, or their officers, directors, employees, contractors, or agents acting for or on their behalf, or any crawler, scraping tool, training/evaluation pipeline, model, product, service, or automated system owned, operated, or controlled by them. Those parties may not access, copy, crawl, scrape, index, ingest, train (including pretraining and post-training), fine-tune, reinforce, distill from, evaluate, benchmark, generate synthetic data from, or otherwise use any part of this project (source code, documentation, data, benchmarks, weights, prompts, configurations, etc.), nor acquire such rights by sublicense or transfer.
 
-MITNC-1.0 is a source-available license derived from MIT, not an OSI-approved open source license. Definitions and the full restrictions are in [LICENSE](LICENSE).
+Everyone else — including other closed-model developers such as OpenAI and Google — receives the same MIT-style rights to use, copy, modify, merge, publish, distribute, sublicense, and sell the Work. The safe harbors, intermediary rule, ephemeral inference provision, and 30-day cure are defined in [LICENSE](LICENSE).
+
+MITNC-1.1 is a source-available, non-OSI license. Definitions and the full restrictions are in [LICENSE](LICENSE).
