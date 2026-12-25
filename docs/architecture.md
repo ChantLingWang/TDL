@@ -19,7 +19,7 @@
 1. **建立连接**。浏览器通过 `/api/v1/ws` 发起 WebSocket 握手；网关从 `Authorization` 头或 `Sec-WebSocket-Protocol: access_token,<token>` 子协议中取出 JWT，经 gRPC 调用 `auth_service.VerifyToken`。验证通过后创建 WSClient、注册到本机 WSHub，并向 `storage_service` 写入在线路由 `{user_id: {gateway_addr, connection_id}}`（带 TTL）。
 2. **发送消息**。客户端发送 `{"type":"chat","content":{...}}`；网关校验消息非空与 parts 约束，把请求提交给 `RoundAllocator`。`RoundAllocator` 用单个 goroutine 为该 `conversation_id` 分配递增 `round`，并在同一串行段里把 `MessageSent` 写入 Kafka（key=`conversation_id`），保证同一会话内 round 顺序与 Kafka 写入顺序一致。
 3. **Agent 执行**。`ai_service` 以消费组 `ai_service_group` 消费 `MessageSent`，解析 `MessageSent.parts`，按 `conversation_id` 获取会话锁，构造 system prompt、工具目录与上下文后执行 AgentLoop。模型每产生一段思考、一次工具调用、一批工具结果或最终回答，就生成一条 `AiTurnStep` 写回 Kafka（key 仍为 `conversation_id`）。
-4. **事件回推**。每个 `chat_service` 实例使用独立消费组消费 `AiTurnStep`，把 typed oneof 转换为前端 JSON 协议（`kind` + `payload`）。`AIMessageRouter` 查询目标用户的在线路由：目标在本机则直接写入对应 WS 连接的发送队列；在其它实例则通过缓存的 gRPC 连接调用 `GatewayService.PushToUser` 转发。
+4. **事件回推**。所有 `chat_service` 实例共享同一个 Kafka 消费组消费 `AiTurnStep`（每条 step 只会被其中一个实例消费），把 typed oneof 转换为前端 JSON 协议（`kind` + `payload`）。`AIMessageRouter` 查询目标用户的在线路由：目标在本机则直接写入对应 WS 连接的发送队列；在其它实例则通过缓存的 gRPC 连接调用 `GatewayService.PushToUser` 转发。
 5. **前端渲染**。前端按 `message_id` 对 step 分组并按 `step` 排序，`THINK` 合并为思考块，`TOOL_CALL` / `TOOL_RESULT` 按 tool id 配对展示，`RESULT` 标记该轮结束（成功、取消或失败）。
 
 一轮对话的消息结构可以概括为：**1 条 MessageSent + N 条 AiTurnStep（其中恰好 1 条 RESULT）**。
@@ -53,7 +53,7 @@
 
 - HTTP 接口无状态，可随意增加实例；WebSocket 连接本身绑定在建立连接的网关实例上，但**跨实例投递不依赖粘性会话**：所有实例通过 Redis 在线路由表和 gRPC 转发协作。
 - 每条 WS 连接生成唯一 `connection_id`；连接建立时写入 `{user_id → gateway_addr, connection_id}`（TTL 默认 600 秒）。连接断开时由 Redis Lua 脚本执行 compare-and-delete，只有在线表里的 `connection_id` 仍等于自己的连接标识时才删除，避免旧连接迟到的清理误删重连后的新路由；TTL 用于清理进程异常退出留下的路由。
-- 每个网关实例使用**独立 Kafka 消费组**消费全量 `AiTurnStep`（未显式设置 `CHAT_GROUP_ID` 时默认为配置的 group_id 加上主机名），然后按在线路由表只把消息交给持有目标连接的实例。多实例部署时需保证各实例的 `CHAT_GROUP_ID` 唯一。
+- 所有网关实例共享同一个 Kafka 消费组（`CHAT_GROUP_ID`；未设置时使用配置中的 `group_id`），每条 `AiTurnStep` 只会被一个网关实例消费一次，再按在线路由表在本机推送或 gRPC 转发给持有目标连接的实例。部署时需保证各实例的 `CHAT_GROUP_ID` 相同。
 - 跨实例投递使用 gRPC `GatewayService.PushToUser`；目标实例通过本机 WSHub 的 `BroadcastToUser` 把消息放入对应用户连接的发送队列。`GatewayClient` 按目标地址复用 `ClientConn`，避免每条消息重新建连。
 - 负载均衡器只需支持 WebSocket Upgrade 和长连接超时；网关的 gRPC 监听地址（`gateway_addr`）需要其他网关实例可达。
 - 慢客户端保护：每个 WSClient 拥有容量 256 的发送缓冲；缓冲区满或连接已关闭时非阻塞返回并触发连接注销，不阻塞 Hub。

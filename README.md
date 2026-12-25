@@ -95,7 +95,6 @@ LICENSES/                许可证原文目录（MITNC-1.1）
 - **聊天历史尚未持久化**：`storage_service` 当前承载在线路由缓存；用户消息、AI step 与会话列表尚未落库，`ai_service` 的上下文历史来源暂为空。历史存储的设计方向是由 `storage_service` 统一提供，MongoDB 作为真相源、Redis 缓存近期历史。
 - **消息可靠性**：`ai_service` 目前使用 Kafka 自动提交；`message_id` / `step` 幂等、手动提交、取消旧回合以及 `attempt` 重试行为尚未实现。
 - **round 分配**：`RoundAllocator` 是网关单实例内存状态；网关重启或会话迁移到其他实例后 round 可能重新开始，需要集中化或持久化序列分配。
-- **网关事件扇出**：当前每个网关实例以独立消费组消费全量 `AiTurnStep`，再通过在线路由表定向投递；网关实例数增加时 Kafka 扇出流量线性增长，后续可按用户分片或定向订阅优化。
 - **可观测性**：已有运行日志与成本审计，统一 metrics / tracing 尚未接入。
 - **多模态**：协议保留 image / audio / video part，前端选图、媒体处理与多模态 LLM 适配尚未接入。
 

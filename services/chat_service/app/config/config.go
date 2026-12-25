@@ -77,11 +77,14 @@ func InitConfig(path string) {
 		globalConfig.Kafka.Brokers = strings.Split(brokers, ",")
 	}
 
-	// 每台 gateway 使用独立 consumer group，保证每个实例都能收到全量 AI 回复并推给本地 WS。
+	// 所有 gateway 实例共享同一个 consumer group：每条 AiTurnStep 只会被一个实例消费，
+	// 再由 AIMessageRouter 按在线路由表本机推送或 gRPC 转发到持有用户连接的实例。
 	groupID := os.Getenv("CHAT_GROUP_ID")
 	if groupID == "" {
-		hostname, _ := os.Hostname()
-		groupID = globalConfig.Kafka.GroupID + "_" + hostname
+		groupID = globalConfig.Kafka.GroupID
+	}
+	if groupID == "" {
+		groupID = "chat_service_group"
 	}
 	KafkaConfigInstance = KafkaConfig{
 		Brokers: globalConfig.Kafka.Brokers,
